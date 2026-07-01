@@ -35,7 +35,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
       // Find matching patient symptoms to guess procedure costs
       const symptomPreset = preset.symptoms.find(s => curr.purpose.toLowerCase().includes(s.label.toLowerCase()));
       return acc + (symptomPreset ? symptomPreset.billingCost : 500);
-    }, 0) + 12500; // Mock base revenue to look impressive
+    }, 0);
 
   // Chart data calculation
   const sourceCounts = appointments.reduce((acc, curr) => {

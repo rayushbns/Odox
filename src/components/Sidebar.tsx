@@ -1,7 +1,7 @@
 import React from 'react';
 import { 
   LayoutDashboard, Calendar, FileText, Receipt, 
-  Sparkles, Sun, Moon, Activity
+  Sparkles, Sun, Moon, Activity, LogOut
 } from 'lucide-react';
 
 interface SidebarProps {
@@ -9,14 +9,40 @@ interface SidebarProps {
   setCurrentTab: (tab: string) => void;
   theme: 'dark' | 'light';
   setTheme: (theme: 'dark' | 'light') => void;
+  user: any;
+  onLogout: () => void;
 }
 
 export const Sidebar: React.FC<SidebarProps> = ({ 
   currentTab, 
   setCurrentTab, 
   theme, 
-  setTheme 
+  setTheme,
+  user,
+  onLogout
 }) => {
+  const getInitials = () => {
+    const name = user?.user_metadata?.doctor_name;
+    if (name) {
+      const parts = name.split(' ');
+      const cleanParts = parts.filter((p: string) => !/^(dr\.?|md\.?|mr\.?|ms\.?|mrs\.?)$/i.test(p));
+      if (cleanParts.length > 0) {
+        const first = cleanParts[0].charAt(0).toUpperCase();
+        const last = cleanParts.length > 1 ? cleanParts[cleanParts.length - 1].charAt(0).toUpperCase() : '';
+        return first + last;
+      }
+    }
+    return user?.email ? user.email.slice(0, 2).toUpperCase() : 'DR';
+  };
+
+  const getDoctorName = () => {
+    return user?.user_metadata?.doctor_name || 'Dr. Doctor';
+  };
+
+  const getClinicName = () => {
+    return user?.user_metadata?.clinic_name || user?.email || 'Clinic Admin';
+  };
+
   const menuItems = [
     { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard },
     { id: 'appointments', label: 'Appointments', icon: Calendar },
@@ -186,27 +212,75 @@ export const Sidebar: React.FC<SidebarProps> = ({
           </div>
         </button>
 
-        {/* User Info (Mock) */}
-        <div style={{ display: 'flex', alignItems: 'center', gap: '10px', padding: '4px' }}>
-          <div style={{ 
-            width: '32px', 
-            height: '32px', 
-            borderRadius: '50%', 
-            background: 'rgba(59, 130, 246, 0.1)', 
-            border: '1px solid var(--primary)', 
-            display: 'flex', 
-            alignItems: 'center', 
-            justifyContent: 'center',
-            color: 'var(--primary)',
-            fontWeight: 'bold',
-            fontSize: '12px'
-          }}>
-            SJ
+        {/* User Info & Logout */}
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '4px' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '10px', minWidth: 0 }}>
+            <div style={{ 
+              width: '32px', 
+              height: '32px', 
+              borderRadius: '50%', 
+              background: 'rgba(59, 130, 246, 0.1)', 
+              border: '1px solid var(--primary)', 
+              display: 'flex', 
+              alignItems: 'center', 
+              justifyContent: 'center',
+              color: 'var(--primary)',
+              fontWeight: 'bold',
+              fontSize: '12px',
+              flexShrink: 0
+            }}>
+              {getInitials()}
+            </div>
+            <div style={{ minWidth: 0 }}>
+              <div style={{ 
+                fontSize: '13px', 
+                fontWeight: '600', 
+                color: 'var(--text-primary)',
+                whiteSpace: 'nowrap',
+                overflow: 'hidden',
+                textOverflow: 'ellipsis'
+              }} title={getDoctorName()}>
+                {getDoctorName()}
+              </div>
+              <div style={{ 
+                fontSize: '10px', 
+                color: 'var(--text-muted)',
+                whiteSpace: 'nowrap',
+                overflow: 'hidden',
+                textOverflow: 'ellipsis'
+              }} title={getClinicName()}>
+                {getClinicName()}
+              </div>
+            </div>
           </div>
-          <div>
-            <div style={{ fontSize: '13px', fontWeight: '600', color: 'var(--text-primary)' }}>Dr. S. Jenkins</div>
-            <div style={{ fontSize: '10px', color: 'var(--text-muted)' }}>Admin Doctor</div>
-          </div>
+          
+          <button
+            onClick={onLogout}
+            style={{
+              background: 'none',
+              border: 'none',
+              color: 'var(--text-muted)',
+              cursor: 'pointer',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              padding: '6px',
+              borderRadius: '8px',
+              transition: 'all 0.2s ease',
+              flexShrink: 0
+            }}
+            onMouseEnter={(e) => {
+              e.currentTarget.style.color = 'var(--rose)';
+              e.currentTarget.style.backgroundColor = 'rgba(239, 68, 68, 0.1)';
+            }}
+            onMouseLeave={(e) => {
+              e.currentTarget.style.color = 'var(--text-muted)';
+              e.currentTarget.style.backgroundColor = 'transparent';
+            }}
+            title="Log Out of CRM"
+          >
+            <LogOut size={16} />
+          </button>
         </div>
       </div>
     </div>

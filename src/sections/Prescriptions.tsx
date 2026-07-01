@@ -8,6 +8,7 @@ interface PrescriptionsProps {
   medicinePresets: MedicinePreset[];
   clinicName: string;
   updatePreview: (mode: 'chat' | 'prescription' | 'billing' | 'registration', data: any) => void;
+  onUpdatePatientHistory: (patientId: string, historyItem: string) => void;
 }
 
 interface PrescribedMedicine {
@@ -21,7 +22,8 @@ export const Prescriptions: React.FC<PrescriptionsProps> = ({
   patients,
   medicinePresets,
   clinicName,
-  updatePreview
+  updatePreview,
+  onUpdatePatientHistory
 }) => {
   const [selectedPatientId, setSelectedPatientId] = useState('');
   const [diagnosis, setDiagnosis] = useState('');
@@ -94,6 +96,12 @@ export const Prescriptions: React.FC<PrescriptionsProps> = ({
       chatText: `Rx Sent! 📄 Diagnosis: ${diagnosis || selectedPatient.symptom}\nMedicines:\n${prescribedList.map((m, i) => `${i+1}. ${m.name} (${m.dosage}, ${m.duration})`).join('\n')}`
     });
 
+    // Save Rx to history
+    onUpdatePatientHistory(
+      selectedPatient.id,
+      `Prescription Rx: ${diagnosis || selectedPatient.symptom} (${prescribedList.map(m => m.name).join(', ')})`
+    );
+
     // Reset Send confirmation after 3 seconds
     setTimeout(() => {
       setIsSent(false);
@@ -104,6 +112,12 @@ export const Prescriptions: React.FC<PrescriptionsProps> = ({
 
   const handlePrintPrescription = () => {
     if (!selectedPatient) return;
+
+    // Save to history on print
+    onUpdatePatientHistory(
+      selectedPatient.id,
+      `Printed Rx: ${diagnosis || selectedPatient.symptom} (${prescribedList.map(m => m.name).join(', ')})`
+    );
     
     const printWindow = window.open('', '_blank');
     if (!printWindow) return;
@@ -331,34 +345,61 @@ export const Prescriptions: React.FC<PrescriptionsProps> = ({
               Standard Medication Presets (Fuzzy Autocomplete ⚡)
             </span>
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px' }}>
-              {medicinePresets.map((med) => (
-                <button
-                  key={med.name}
-                  type="button"
-                  onClick={() => addMedicine(med)}
-                  style={{
-                    background: 'rgba(59, 130, 246, 0.04)',
-                    border: '1px solid var(--border)',
-                    color: 'var(--text-secondary)',
-                    padding: '6px 12px',
-                    borderRadius: '16px',
-                    fontSize: '11.5px',
-                    fontWeight: '600',
-                    cursor: 'pointer',
-                    transition: 'all 0.15s ease'
-                  }}
-                  onMouseEnter={e => {
-                    e.currentTarget.style.borderColor = 'var(--primary)';
-                    e.currentTarget.style.color = 'var(--primary)';
-                  }}
-                  onMouseLeave={e => {
-                    e.currentTarget.style.borderColor = 'var(--border)';
-                    e.currentTarget.style.color = 'var(--text-secondary)';
-                  }}
-                >
-                  + {med.name}
-                </button>
-              ))}
+              {medicinePresets.map((med) => {
+                const isSelected = prescribedList.some(
+                  (p) => p.name.toLowerCase() === med.name.toLowerCase()
+                );
+                return (
+                  <button
+                    key={med.name}
+                    type="button"
+                    onClick={() => {
+                      if (isSelected) {
+                        setPrescribedList((prev) =>
+                          prev.filter((p) => p.name.toLowerCase() !== med.name.toLowerCase())
+                        );
+                      } else {
+                        addMedicine(med);
+                      }
+                    }}
+                    style={{
+                      background: isSelected
+                        ? 'rgba(59, 130, 246, 0.16)'
+                        : 'rgba(59, 130, 246, 0.04)',
+                      border: isSelected
+                        ? '1px solid var(--primary)'
+                        : '1px solid var(--border)',
+                      color: isSelected ? 'var(--primary)' : 'var(--text-secondary)',
+                      padding: '6px 12px',
+                      borderRadius: '16px',
+                      fontSize: '11.5px',
+                      fontWeight: '600',
+                      cursor: 'pointer',
+                      transition: 'all 0.15s ease'
+                    }}
+                    onMouseEnter={(e) => {
+                      e.currentTarget.style.borderColor = 'var(--primary)';
+                      e.currentTarget.style.color = 'var(--primary)';
+                      if (!isSelected) {
+                        e.currentTarget.style.background = 'rgba(59, 130, 246, 0.08)';
+                      }
+                    }}
+                    onMouseLeave={(e) => {
+                      e.currentTarget.style.borderColor = isSelected
+                        ? 'var(--primary)'
+                        : 'var(--border)';
+                      e.currentTarget.style.color = isSelected
+                        ? 'var(--primary)'
+                        : 'var(--text-secondary)';
+                      e.currentTarget.style.background = isSelected
+                        ? 'rgba(59, 130, 246, 0.16)'
+                        : 'rgba(59, 130, 246, 0.04)';
+                    }}
+                  >
+                    {isSelected ? '✓' : '+'} {med.name}
+                  </button>
+                );
+              })}
             </div>
           </div>
 

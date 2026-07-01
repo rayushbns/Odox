@@ -1,17 +1,19 @@
 import React, { useState } from 'react';
 import { Sparkles, CheckCircle2, MessageSquareCode, Edit, Play } from 'lucide-react';
-import type { AIReminderPreset } from '../utils/mockData';
+import type { AIReminderPreset, Patient } from '../utils/mockData';
 
 interface AIRemindersProps {
   reminders: AIReminderPreset[];
   setReminders: React.Dispatch<React.SetStateAction<AIReminderPreset[]>>;
-  clinicName?: string; // marked optional to resolve unused warning
+  patients: Patient[];
+  clinicName?: string;
   updatePreview: (mode: 'chat' | 'prescription' | 'billing' | 'registration', data: any) => void;
 }
 
 export const AIReminders: React.FC<AIRemindersProps> = ({
   reminders,
   setReminders,
+  patients,
   updatePreview
 }) => {
   const [editingIdx, setEditingIdx] = useState<number | null>(null);
@@ -42,8 +44,12 @@ export const AIReminders: React.FC<AIRemindersProps> = ({
       chatText: rem.suggestedText
     });
 
+    // Query patient phone number
+    const patientRecord = patients.find(p => p.name.toLowerCase() === rem.patientName.toLowerCase());
+    const phone = patientRecord?.phone || "9315954217";
+
     // Create WA Web API Link
-    const waUrl = `https://wa.me/9315954217?text=${encodeURIComponent(rem.suggestedText)}`;
+    const waUrl = `https://wa.me/91${phone}?text=${encodeURIComponent(rem.suggestedText)}`;
 
     // Animate removal from queue
     setTimeout(() => {

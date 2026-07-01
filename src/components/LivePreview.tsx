@@ -38,13 +38,59 @@ interface LivePreviewProps {
     // Chat / AI Reminders
     chatText?: string;
   };
+  onPatientReply?: (patientName: string, replyText: string) => void;
 }
 
-export const LivePreview: React.FC<LivePreviewProps> = ({ mode, clinicType, clinicName, data }) => {
+export const LivePreview: React.FC<LivePreviewProps> = ({ mode, clinicType, clinicName, data, onPatientReply }) => {
+  const [messages, setMessages] = React.useState<Array<{ sender: 'patient' | 'clinic', text: string, time: string }>>([]);
+  const [inputText, setInputText] = React.useState('');
+  const chatEndRef = React.useRef<HTMLDivElement>(null);
+
   const formatTime = () => {
     const now = new Date();
     return now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
   };
+
+  // Scroll to bottom automatically
+  React.useEffect(() => {
+    if (chatEndRef.current) {
+      chatEndRef.current.scrollIntoView({ behavior: 'smooth' });
+    }
+  }, [messages, mode]);
+
+  // Handle patient context initialization / reset
+  React.useEffect(() => {
+    if (data.patientName && mode === 'chat') {
+      const greeting = `Hello, this is ${data.patientName}. Yes, please send me the details here.`;
+      setMessages([
+        {
+          sender: 'patient',
+          text: greeting,
+          time: formatTime()
+        }
+      ]);
+    }
+  }, [data.patientName, mode]);
+
+  // Handle incoming clinic messages
+  React.useEffect(() => {
+    if (data.chatText && mode === 'chat') {
+      setMessages(prev => {
+        const lastMsg = prev[prev.length - 1];
+        if (lastMsg && lastMsg.text === data.chatText && lastMsg.sender === 'clinic') {
+          return prev;
+        }
+        return [
+          ...prev,
+          {
+            sender: 'clinic',
+            text: data.chatText!,
+            time: formatTime()
+          }
+        ];
+      });
+    }
+  }, [data.chatText, mode]);
 
   const getSubtotal = () => {
     if (!data.billingItems) return 0;
@@ -65,6 +111,26 @@ export const LivePreview: React.FC<LivePreviewProps> = ({ mode, clinicType, clin
 
   const getTotal = () => {
     return getSubtotal() + getTaxAmount() - getDiscountAmount();
+  };
+
+  const handleSend = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!inputText.trim()) return;
+
+    const userText = inputText.trim();
+    setMessages(prev => [
+      ...prev,
+      {
+        sender: 'patient',
+        text: userText,
+        time: formatTime()
+      }
+    ]);
+    setInputText('');
+
+    if (onPatientReply) {
+      onPatientReply(data.patientName || 'Patient', userText);
+    }
   };
 
   return (
@@ -162,75 +228,76 @@ export const LivePreview: React.FC<LivePreviewProps> = ({ mode, clinicType, clin
               backgroundSize: 'contain',
               display: 'flex',
               flexDirection: 'column',
-              justifyContent: 'flex-end',
               gap: '10px',
               overflowY: 'auto'
             }}>
-              {/* Recipient Greeting bubble (Mock) */}
-              <div style={{
-                background: '#202c33',
-                color: '#e9edef',
-                padding: '8px 12px',
-                borderRadius: '8px',
-                borderTopLeftRadius: '0',
-                maxWidth: '85%',
-                fontSize: '12.5px',
-                alignSelf: 'flex-start',
-                boxShadow: '0 1px 1px rgba(0,0,0,0.15)'
-              }}>
-                Hello, this is {data.patientName || "Patient"}. Yes, please send me the details here.
-                <span style={{ display: 'block', fontSize: '9px', textAlign: 'right', color: '#8696a0', marginTop: '4px' }}>
-                  {formatTime()}
-                </span>
-              </div>
-
-              {/* CRM Sent Message bubble */}
-              <div style={{
-                background: '#005c4b',
-                color: '#e9edef',
-                padding: '10px 12px',
-                borderRadius: '8px',
-                borderTopRightRadius: '0',
-                maxWidth: '85%',
-                fontSize: '12.5px',
-                alignSelf: 'flex-end',
-                boxShadow: '0 1px 1px rgba(0,0,0,0.15)',
-                wordBreak: 'break-word',
-                animation: 'fadeIn 0.3s ease-out'
-              }}>
-                {data.chatText || `Hi ${data.patientName || "Patient"}, thank you for visiting ${clinicName}. We have successfully created your record.`}
-                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', gap: '3px', marginTop: '4px' }}>
-                  <span style={{ fontSize: '9px', color: '#8696a0' }}>{formatTime()}</span>
-                  <CheckCheck size={12} color="#53bdeb" />
+              {messages.map((msg, idx) => (
+                <div 
+                  key={idx}
+                  style={{
+                    background: msg.sender === 'patient' ? '#202c33' : '#005c4b',
+                    color: '#e9edef',
+                    padding: '8px 12px',
+                    borderRadius: '8px',
+                    borderTopLeftRadius: msg.sender === 'patient' ? '0' : '8px',
+                    borderTopRightRadius: msg.sender === 'clinic' ? '0' : '8px',
+                    maxWidth: '85%',
+                    fontSize: '12.5px',
+                    alignSelf: msg.sender === 'patient' ? 'flex-start' : 'flex-end',
+                    boxShadow: '0 1px 1px rgba(0,0,0,0.15)',
+                    wordBreak: 'break-word',
+                    animation: 'fadeIn 0.2s ease-out'
+                  }}
+                >
+                  {msg.text}
+                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', gap: '3px', marginTop: '4px' }}>
+                    <span style={{ fontSize: '9px', color: '#8696a0' }}>{msg.time}</span>
+                    {msg.sender === 'clinic' && <CheckCheck size={12} color="#53bdeb" />}
+                  </div>
                 </div>
-              </div>
+              ))}
+              <div ref={chatEndRef} />
             </div>
 
             {/* WhatsApp Input box */}
-            <div style={{ background: '#202c33', padding: '6px 10px', display: 'flex', alignItems: 'center', gap: '8px' }}>
-              <div style={{ 
-                flex: 1, 
-                background: '#2a3942', 
-                borderRadius: '20px', 
-                padding: '6px 12px', 
-                color: '#8696a0', 
-                fontSize: '12px' 
-              }}>
-                Type a message
-              </div>
-              <div style={{ 
-                width: '32px', 
-                height: '32px', 
-                borderRadius: '50%', 
-                background: '#00a884', 
-                display: 'flex', 
-                alignItems: 'center', 
-                justifyContent: 'center',
-                color: 'white'
-              }}>
+            <form 
+              onSubmit={handleSend}
+              style={{ background: '#202c33', padding: '6px 10px', display: 'flex', alignItems: 'center', gap: '8px' }}
+            >
+              <input 
+                type="text" 
+                value={inputText}
+                onChange={e => setInputText(e.target.value)}
+                placeholder="Type a message as Patient..."
+                style={{ 
+                  flex: 1, 
+                  background: '#2a3942', 
+                  borderRadius: '20px', 
+                  padding: '8px 14px', 
+                  color: '#e9edef', 
+                  fontSize: '12.5px',
+                  border: 'none',
+                  outline: 'none'
+                }}
+              />
+              <button 
+                type="submit"
+                style={{ 
+                  width: '32px', 
+                  height: '32px', 
+                  borderRadius: '50%', 
+                  background: '#00a884', 
+                  display: 'flex', 
+                  alignItems: 'center', 
+                  justifyContent: 'center',
+                  color: 'white',
+                  border: 'none',
+                  cursor: 'pointer'
+                }}
+              >
                 <Send size={14} />
-              </div>
-            </div>
+              </button>
+            </form>
           </div>
         )}
 

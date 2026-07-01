@@ -81,37 +81,9 @@ export const CLINIC_PRESETS: Record<ClinicType, ClinicPreset> = {
       { description: "Digital Dental OPG X-Ray", amount: 800 },
       { description: "Dental Bleaching (Whitening)", amount: 6000 }
     ],
-    aiReminders: [
-      {
-        triggerType: "Post-op Check",
-        patientName: "Arjun Verma",
-        condition: "Root Canal Therapy (24 hrs ago)",
-        suggestedText: "Hi Arjun, this is Dr. Sarah from Odox Dental. Checking in to see if you have any swelling or pain after your Root Canal yesterday. Take Ketorol DT if needed. Rest well!"
-      },
-      {
-        triggerType: "Routine Recall",
-        patientName: "Meera Nair",
-        condition: "Last Dental Scaling was 6 months ago",
-        suggestedText: "Hello Meera, it's time for your 6-month dental cleanup at Odox Dental to maintain healthy gums! Would you like me to book a slot for this Friday?"
-      },
-      {
-        triggerType: "Braces Follow-up",
-        patientName: "Rohan Das",
-        condition: "Braces tightened 3 days ago",
-        suggestedText: "Hey Rohan, how are your teeth adjusting to the new braces tension? Avoid chewing hard foods for a few more days. Let us know if any wire is poking you."
-      }
-    ],
-    initialAppointments: [
-      { id: "apt-1", patientName: "Arjun Verma", phone: "9876543210", time: "10:00 AM", source: "google", status: "arrived", purpose: "RCT Second Sitting" },
-      { id: "apt-2", patientName: "Meera Nair", phone: "9123456789", time: "11:30 AM", source: "website", status: "confirmed", purpose: "Laser Scaling" },
-      { id: "apt-3", patientName: "Rohan Das", phone: "9456123780", time: "02:00 PM", source: "practo", status: "confirmed", purpose: "Orthodontic Adjust" },
-      { id: "apt-4", patientName: "Karan Johar", phone: "9315954217", time: "04:30 PM", source: "walk-in", status: "confirmed", purpose: "Consultation - Toothache" }
-    ],
-    initialPatients: [
-      { id: "pat-1", name: "Arjun Verma", phone: "9876543210", age: 34, gender: "Male", symptom: "Severe Pulpal Toothache", joinedDate: "2026-04-12", lastVisit: "2026-05-26", medicalHistory: ["Penicillin Allergy"] },
-      { id: "pat-2", name: "Meera Nair", phone: "9123456789", age: 28, gender: "Female", symptom: "Plaque Accrual", joinedDate: "2025-11-03", lastVisit: "2025-11-03", medicalHistory: [] },
-      { id: "pat-3", name: "Rohan Das", phone: "9456123780", age: 16, gender: "Male", symptom: "Malocclusion", joinedDate: "2026-01-20", lastVisit: "2026-04-27", medicalHistory: [] }
-    ]
+    aiReminders: [],
+    initialAppointments: [],
+    initialPatients: []
   },
   pediatric: {
     clinicName: "Odox Pediatric & Kids Care",
@@ -132,29 +104,9 @@ export const CLINIC_PRESETS: Record<ClinicType, ClinicPreset> = {
       { description: "Nebulization Session (15 Mins)", amount: 500 },
       { description: "Growth & Milestone Assessment", amount: 1200 }
     ],
-    aiReminders: [
-      {
-        triggerType: "Vaccination Alert",
-        patientName: "Baby Aisha (Parent: Sana)",
-        condition: "Due for 15-Month Vaccine",
-        suggestedText: "Hi Sana, Aisha is due for her 15-month vaccination (MMR Booster) this week at Odox Kids Care. Keep her immunization chart ready. Can we schedule her for Wednesday morning?"
-      },
-      {
-        triggerType: "Fever Check-in",
-        patientName: "Kabir Sen (Parent: Amit)",
-        condition: "Fever consultation yesterday",
-        suggestedText: "Hello Amit, how is Kabir feeling today? Did his temperature come down after the Crocin syrup? Check his temperature and let Dr. Sarah know if it exceeds 101°F."
-      }
-    ],
-    initialAppointments: [
-      { id: "apt-1", patientName: "Aisha Khan", phone: "9823456711", time: "09:30 AM", source: "website", status: "confirmed", purpose: "15-Month MMR Vaccine" },
-      { id: "apt-2", patientName: "Kabir Sen", phone: "9712345688", time: "11:00 AM", source: "practo", status: "arrived", purpose: "Fever & Cold" },
-      { id: "apt-3", patientName: "Aarav Sharma", phone: "9167854321", time: "03:30 PM", source: "google", status: "confirmed", purpose: "Milestone Check" }
-    ],
-    initialPatients: [
-      { id: "pat-1", name: "Aisha Khan", phone: "9823456711", age: 1.2, gender: "Female", symptom: "Vaccine Due", joinedDate: "2025-05-10", lastVisit: "2026-02-15", medicalHistory: [] },
-      { id: "pat-2", name: "Kabir Sen", phone: "9712345688", age: 4, gender: "Male", symptom: "Spiking Fever", joinedDate: "2026-05-26", lastVisit: "2026-05-26", medicalHistory: ["G6PD Deficiency"] }
-    ]
+    aiReminders: [],
+    initialAppointments: [],
+    initialPatients: []
   },
   general: {
     clinicName: "Odox General Care & Wellness",
@@ -176,28 +128,8 @@ export const CLINIC_PRESETS: Record<ClinicType, ClinicPreset> = {
       { description: "HbA1c + Fasting Blood Sugar Test", amount: 1000 },
       { description: "Full Body Diagnostic Lab Panel", amount: 2500 }
     ],
-    aiReminders: [
-      {
-        triggerType: "BP Retest",
-        patientName: "Vikram Malhotra",
-        condition: "Hypertension follow-up needed",
-        suggestedText: "Hello Mr. Malhotra, this is Dr. Sarah from Odox Wellness. Your blood pressure was slightly elevated (145/95) at your last visit. Please stop by tomorrow morning for a quick free BP check."
-      },
-      {
-        triggerType: "HbA1c Lab Alert",
-        patientName: "Sita Sharma",
-        condition: "Sugar profiling check due",
-        suggestedText: "Hi Sita, your 3-month HbA1c test is now due to monitor your diabetic profile. Remember to come fasting for at least 8 hours. Would you like to reserve a lab slot for Saturday at 8 AM?"
-      }
-    ],
-    initialAppointments: [
-      { id: "apt-1", patientName: "Vikram Malhotra", phone: "9898989898", time: "10:15 AM", source: "google", status: "confirmed", purpose: "BP Check" },
-      { id: "apt-2", patientName: "Sita Sharma", phone: "9563214780", time: "12:00 PM", source: "practo", status: "confirmed", purpose: "Diabetes Lab Review" },
-      { id: "apt-3", patientName: "Preeti Zinta", phone: "9315954217", time: "05:00 PM", source: "walk-in", status: "confirmed", purpose: "Annual Wellness Check" }
-    ],
-    initialPatients: [
-      { id: "pat-1", name: "Vikram Malhotra", phone: "9898989898", age: 58, gender: "Male", symptom: "Hypertension", joinedDate: "2024-03-15", lastVisit: "2026-05-10", medicalHistory: ["Smoker", "Family History of CHD"] },
-      { id: "pat-2", name: "Sita Sharma", phone: "9563214780", age: 49, gender: "Female", symptom: "Type II Diabetes", joinedDate: "2025-08-22", lastVisit: "2026-02-18", medicalHistory: [] }
-    ]
+    aiReminders: [],
+    initialAppointments: [],
+    initialPatients: []
   }
 };
