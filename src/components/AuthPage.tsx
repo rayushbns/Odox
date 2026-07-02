@@ -49,7 +49,8 @@ export const AuthPage: React.FC<AuthPageProps> = ({ setUser }) => {
               data: {
                 doctor_name: doctorName,
                 clinic_name: clinicName,
-              }
+              },
+              emailRedirectTo: window.location.origin
             }
           });
 
