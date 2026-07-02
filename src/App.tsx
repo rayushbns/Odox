@@ -121,6 +121,7 @@ function App() {
 
   const preset = CLINIC_PRESETS[clinicType];
   const clinicName = user?.user_metadata?.clinic_name || preset.clinicName;
+  const doctorName = user?.user_metadata?.doctor_name || 'Dr. Sarah Jenkins';
 
   // Set initial clinic data upon type switch
   useEffect(() => {
@@ -665,6 +666,7 @@ function App() {
             patients={patients}
             medicinePresets={preset.medicines}
             clinicName={clinicName}
+            doctorName={doctorName}
             updatePreview={updatePreview}
             onUpdatePatientHistory={handleUpdatePatientHistory}
           />
@@ -911,6 +913,7 @@ function App() {
               mode={previewMode}
               clinicType={clinicType}
               clinicName={clinicName}
+              doctorName={doctorName}
               data={previewData}
               onPatientReply={handlePatientReply}
             />

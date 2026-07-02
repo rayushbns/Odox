@@ -7,6 +7,7 @@ interface PrescriptionsProps {
   patients: Patient[];
   medicinePresets: MedicinePreset[];
   clinicName: string;
+  doctorName?: string;
   updatePreview: (mode: 'chat' | 'prescription' | 'billing' | 'registration', data: any) => void;
   onUpdatePatientHistory: (patientId: string, historyItem: string) => void;
 }
@@ -22,6 +23,7 @@ export const Prescriptions: React.FC<PrescriptionsProps> = ({
   patients,
   medicinePresets,
   clinicName,
+  doctorName = 'Dr. Sarah Jenkins',
   updatePreview,
   onUpdatePatientHistory
 }) => {
@@ -86,7 +88,7 @@ export const Prescriptions: React.FC<PrescriptionsProps> = ({
     const medsText = prescribedList.map((m, i) => `${i+1}. ${m.name} (${m.dosage}, ${m.timing}, ${m.duration})`).join('%0A');
     
     // Construct WhatsApp message URL
-    const message = `Hello ${selectedPatient.name}, this is Dr. Sarah Jenkins from ${clinicName}. %0A%0AHere is your digital prescription (Rx):%0ADiagnosis: ${diagnosis || selectedPatient.symptom}%0AMedications:%0A${medsText}%0A%0APlease follow the instructions carefully. Get well soon!`;
+    const message = `Hello ${selectedPatient.name}, this is ${doctorName} from ${clinicName}. %0A%0AHere is your digital prescription (Rx):%0ADiagnosis: ${diagnosis || selectedPatient.symptom}%0AMedications:%0A${medsText}%0A%0APlease follow the instructions carefully. Get well soon!`;
     const waUrl = `https://wa.me/91${selectedPatient.phone}?text=${message}`;
 
     // Update Preview Chat
@@ -259,7 +261,7 @@ export const Prescriptions: React.FC<PrescriptionsProps> = ({
               Generated via Odox Clinic CRM • Verified Digital Signature
             </div>
             <div class="sig-block">
-              <div class="signature" style="font-family: cursive;">Dr. Sarah Jenkins</div>
+              <div class="signature" style="font-family: cursive;">${doctorName}</div>
               <div style="font-size: 11px; color: #64748b; margin-top: 4px;">Consulting General Physician</div>
             </div>
           </div>

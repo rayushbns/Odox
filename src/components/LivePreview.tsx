@@ -9,6 +9,7 @@ interface LivePreviewProps {
   mode: 'chat' | 'prescription' | 'billing' | 'registration';
   clinicType: ClinicType;
   clinicName: string;
+  doctorName?: string;
   data: {
     patientName?: string;
     patientPhone?: string;
@@ -41,7 +42,7 @@ interface LivePreviewProps {
   onPatientReply?: (patientName: string, replyText: string) => void;
 }
 
-export const LivePreview: React.FC<LivePreviewProps> = ({ mode, clinicType, clinicName, data, onPatientReply }) => {
+export const LivePreview: React.FC<LivePreviewProps> = ({ mode, clinicType, clinicName, doctorName = 'Dr. Sarah Jenkins', data, onPatientReply }) => {
   const [messages, setMessages] = React.useState<Array<{ sender: 'patient' | 'clinic', text: string, time: string }>>([]);
   const [inputText, setInputText] = React.useState('');
   const chatEndRef = React.useRef<HTMLDivElement>(null);
@@ -394,7 +395,7 @@ export const LivePreview: React.FC<LivePreviewProps> = ({ mode, clinicType, clin
               </div>
               <div style={{ textAlign: 'right' }}>
                 <div style={{ fontFamily: 'Dancing Script, cursive', fontSize: '12px', fontWeight: 'bold', color: '#1e3a8a', fontStyle: 'italic' }}>
-                  Dr. Sarah Jenkins
+                  {doctorName}
                 </div>
                 <div style={{ fontSize: '8px', color: '#64748b' }}>Consulting Physician</div>
               </div>
